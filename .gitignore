@@ -1,0 +1,4 @@
+tools/.venv/
+clips/
+__pycache__/
+*.pyc
