@@ -9,15 +9,15 @@ metadata:
 
 The user **pastes a media link in chat** (or drops a file); you fetch it. They never run a command themselves. You cannot watch video or hear audio — the pipeline converts media into the two things you *can* read: **text** (caption + transcript) and **images** (video frames or slideshow slides).
 
-Pipeline tools (install once — see README): `yt-dlp`, `gallery-dl`, `faster-whisper` (in `tools/.venv`) + `ffmpeg`, run by PowerShell. Orchestration lives in `tools/grab.ps1` (+ `tools/transcribe.py`). **Keep the scripts in `tools/`** — `grab.ps1` computes the output `clips/` dir relative to the repo root, so moving it breaks its paths.
+Pipeline tools (installed by `install.sh`): `yt-dlp`, `gallery-dl`, `faster-whisper` (in the skill's `tools/.venv`) + `ffmpeg`, run by PowerShell. Orchestration lives in this skill's `tools/grab.ps1` (+ `tools/transcribe.py`).
 
 ## 1. Fetch
-Run from a PowerShell tool/shell:
+Run this exact command (absolute path — the script lives in the skill folder, not the user's project):
 ```
-pwsh tools/grab.ps1 "<url>"
+pwsh "$HOME/.claude/skills/media-ingest/tools/grab.ps1" "<url>"
 ```
 - If your harness already runs PowerShell with `-ExecutionPolicy Bypass`, do NOT add it again (some safety classifiers block the duplicate flag).
-- It detects the platform and writes `clips/<date>-<slug>-<hash>/`: `meta.md` (url, author, date, public stats, caption), `transcript.txt` (from subtitles, or Whisper if none), `frames/` (video keyframes), `media.info.json`, and the source media.
+- It detects the platform and writes a clip folder under `$HOME/.claude/skills/media-ingest/clips/<date>-<slug>-<hash>/`: `meta.md` (url, author, date, public stats, caption), `transcript.txt` (from subtitles, or Whisper if none), `frames/` (video keyframes), `media.info.json`, and the source media. The script prints the full output path when it finishes — read the files from there.
 - Whisper downloads its model on first use. YouTube may warn about a missing JS runtime but still works — if YouTube ever fully fails, install `deno`.
 
 ## 2. Handle the awkward sources
